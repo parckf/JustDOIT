@@ -39,15 +39,6 @@
             </svg>
             <span>Dashboard</span>
           </button>
-          <button type="button" class="nav-item" data-view="timetable" id="navTimetable">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2"/>
-              <line x1="16" y1="2" x2="16" y2="6"/>
-              <line x1="8" y1="2" x2="8" y2="6"/>
-              <line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-            <span>Weekly Timetable</span>
-          </button>
         </div>
 
         <div class="nav-group">
@@ -59,6 +50,15 @@
             </svg>
             <span>Plan Builder</span>
           </button>
+          <button type="button" class="nav-item" data-view="timetable" id="navTimetable">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Weekly Timetable</span>
+          </button>
           <button type="button" class="nav-item" id="navTodayQuick">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9"/>
@@ -66,16 +66,20 @@
             </svg>
             <span>Today's Session</span>
           </button>
+        </div>
+
+        <details class="nav-group nav-secondary">
+          <summary class="nav-group-label">Injury &amp; profile</summary>
           <button type="button" class="nav-item" id="navInjuryProfile">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 3v3M16 3v3M5 8h14"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M12 11v6M9 14h6"/>
             </svg>
             <span>Injury Profile</span>
           </button>
-        </div>
+        </details>
 
-        <div class="nav-group">
-          <div class="nav-group-label">Utilities</div>
+        <details class="nav-group nav-secondary">
+          <summary class="nav-group-label">Tools</summary>
           <button type="button" class="nav-item" id="sideExportJson">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -107,7 +111,7 @@
             </svg>
             <span>Reset Week</span>
           </button>
-        </div>
+        </details>
       </nav>
 
       <div class="sidebar-footer">
@@ -142,22 +146,23 @@
             <span class="account-email" id="accountEmail"></span>
             <button type="button" class="btn-ghost btn-sm" id="signOutBtn">Sign out</button>
           </div>
-          <div class="split-selector-wrap">
-            <label for="splitSelector" class="sr-only">Active Training Split</label>
-            <select id="splitSelector" class="split-select" aria-label="Active training split">
-              <option value="ppl">Push / Pull / Legs</option>
-              <option value="upperLower">Upper / Lower</option>
-              <option value="fourDay">4-Day Split</option>
-              <option value="custom">Custom Split</option>
-            </select>
-            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6"/>
-            </svg>
-          </div>
+          <div class="header-preferences" aria-label="Training preferences">
+            <div class="split-selector-wrap">
+              <label for="splitSelector" class="sr-only">Active Training Split</label>
+              <select id="splitSelector" class="split-select" aria-label="Active training split">
+                <option value="ppl">Push / Pull / Legs</option>
+                <option value="upperLower">Upper / Lower</option>
+                <option value="fourDay">4-Day Split</option>
+                <option value="custom">Custom Split</option>
+              </select>
+              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
 
-          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+            <input type="file" id="importFileInput" accept="application/json,.json" hidden />
 
-          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle Light/Dark theme">
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle Light/Dark theme">
             <span class="theme-icon sun-icon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="4"/>
@@ -170,7 +175,8 @@
               </svg>
             </span>
             <span class="hide-sm" id="themeLabel">Light</span>
-          </button>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -201,14 +207,21 @@
             </div>
           </div>
 
-          <!-- KPI Row with Mini Sparkbars (Reference-inspired) -->
-          <div class="kpi-grid" id="summaryStrip" aria-label="Weekly summary metrics">
-            <!-- Rendered by JS -->
-          </div>
+          <details class="dashboard-disclosure">
+            <summary>Weekly summary</summary>
+            <div class="kpi-grid" id="summaryStrip" aria-label="Weekly summary metrics">
+              <!-- Rendered by JS -->
+            </div>
+          </details>
 
-          <!-- Main Bento: Dot-Matrix Weekly Volume Chart + Today's Focus Card -->
+          <!-- Today's session stays prominent; supplementary analytics can be opened below. -->
           <div class="bento-grid">
-            <article class="panel-card chart-panel">
+            <article class="panel-card today-panel" id="todayCard">
+              <!-- Rendered by JS -->
+            </article>
+            <details class="dashboard-disclosure chart-disclosure">
+              <summary>Weekly volume and sets</summary>
+              <article class="panel-card chart-panel">
               <div class="panel-head">
                 <div>
                   <div class="panel-kicker">Weekly Volume &amp; Sets</div>
@@ -225,15 +238,14 @@
               <div class="dot-chart" id="dotMatrixChart" role="img" aria-label="Weekly volume dot-matrix bar chart">
                 <!-- Rendered by JS -->
               </div>
-            </article>
-
-            <article class="panel-card today-panel" id="todayCard">
-              <!-- Rendered by JS -->
-            </article>
+              </article>
+            </details>
           </div>
 
-          <!-- Upcoming / Recent Sessions List (Estudio Vidal list-card style) -->
-          <article class="panel-card sessions-list-panel">
+          <!-- Upcoming / Recent Sessions List -->
+          <details class="dashboard-disclosure sessions-disclosure">
+            <summary>Scheduled sessions <span class="disclosure-hint">Open any session to log or edit</span></summary>
+            <article class="panel-card sessions-list-panel">
             <div class="panel-head">
               <div>
                 <h2 class="panel-title">Scheduled Sessions</h2>
@@ -244,7 +256,8 @@
             <div class="session-rows" id="dashboardSessionRows">
               <!-- Rendered by JS -->
             </div>
-          </article>
+            </article>
+          </details>
         </section>
 
         <!-- VIEW 2: WEEKLY TIMETABLE -->
@@ -343,6 +356,31 @@
     </section>
   </main>
 
+  <main class="onboarding-screen" id="onboardingScreen" hidden aria-labelledby="onboardingTitle">
+    <section class="onboarding-card" aria-describedby="onboardingDescription">
+      <header class="onboarding-header">
+        <div>
+          <p class="onboarding-brand">JUSTDOIT · PROFILE SETUP</p>
+          <p class="onboarding-step-label" id="onboardingStep">STEP 1 OF 6</p>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="onboardingSignOut">Sign out</button>
+      </header>
+      <div class="onboarding-progress" role="progressbar" aria-label="Onboarding progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+        <span id="onboardingProgress"></span>
+      </div>
+      <div class="onboarding-heading">
+        <h1 class="hero-title" id="onboardingTitle">A little about you</h1>
+        <p class="hero-subtitle" id="onboardingDescription">Share only what you are comfortable sharing.</p>
+      </div>
+      <div class="onboarding-content" id="onboardingContent"></div>
+      <p class="onboarding-status" id="onboardingStatus" role="status" aria-live="polite"></p>
+      <footer class="onboarding-actions">
+        <button type="button" class="btn-outline" id="onboardingBack" disabled>Back</button>
+        <button type="button" class="btn-primary" id="onboardingNext">Continue</button>
+      </footer>
+    </section>
+  </main>
+
   <!-- Session Detail Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
@@ -397,6 +435,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
   <script src="config.js"></script>
+  <script src="onboarding.js"></script>
   <script src="auth.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>

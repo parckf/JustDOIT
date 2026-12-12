@@ -75,6 +75,7 @@
   let userInjuries = [];
   let profileExperience = 'beginner';
   let profileExperienceIsSaved = false;
+  let injuryProfileAnswer = null;
   let exerciseDifficultyByName = new Map();
 
   function saveState() {
@@ -1051,7 +1052,7 @@
       injuryProfilePromise = Promise.all([
         exerciseApi('/rest/v1/injury_conditions?select=id,slug,name,body_region,description&order=body_region.asc,name.asc'),
         exerciseApi('/rest/v1/user_injuries?select=id,condition_id,severity,notes,clinician_notes,clinician_blocked_exercise_ids,created_at&order=created_at.asc'),
-        exerciseApi(`/rest/v1/profiles?select=id,experience&id=eq.${encodeURIComponent(window.JustDoItAuth.getUser()?.id || '')}`),
+        exerciseApi(`/rest/v1/profiles?select=id,experience,preferences&id=eq.${encodeURIComponent(window.JustDoItAuth.getUser()?.id || '')}`),
       ]).then(([conditions, injuries, profiles]) => {
         if (!Array.isArray(conditions) || !Array.isArray(injuries) || !Array.isArray(profiles)) {
           throw new Error('Supabase returned an invalid injury profile response. Screening is unavailable until the profile can be loaded.');
@@ -1069,6 +1070,7 @@
         userInjuries = injuries;
         profileExperienceIsSaved = Boolean(savedExperience);
         profileExperience = savedExperience || 'beginner';
+        injuryProfileAnswer = profiles[0]?.preferences?.justdoit_onboarding?.injury_answer || null;
         return { conditions: injuryConditions, injuries: userInjuries, experience: profileExperience };
       }).catch((error) => {
         injuryProfilePromise = null;
@@ -1233,15 +1235,17 @@
           <label for="${prefix}Query">Search exercise name</label>
           <input id="${prefix}Query" type="search" placeholder="e.g. chest-supported row" autocomplete="off" />
         </div>
-        <div class="exercise-browser-filters">
-          <label class="form-field"><span>Muscle group</span><select id="${prefix}Muscle"><option value="all">All muscles</option></select></label>
-          <label class="form-field"><span>Difficulty</span><select id="${prefix}Difficulty"><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
-          <label class="form-field"><span>Location</span><select id="${prefix}Location"><option value="all">Home and gym</option><option value="home">Home</option><option value="gym">Gym</option></select></label>
-        </div>
-        <details class="equipment-filter">
-          <summary>Equipment I have <span class="filter-hint">Optional · select any that apply</span></summary>
-          <div class="equipment-options" id="${prefix}Equipment"></div>
-          <button type="button" class="btn-ghost btn-sm equipment-clear" id="${prefix}ClearEquipment">Clear equipment filters</button>
+        <details class="exercise-filter-panel">
+          <summary>Filters <span class="filter-hint">Muscle, difficulty, location, equipment</span></summary>
+          <div class="exercise-browser-filters">
+            <label class="form-field"><span>Muscle group</span><select id="${prefix}Muscle"><option value="all">All muscles</option></select></label>
+            <label class="form-field"><span>Difficulty</span><select id="${prefix}Difficulty"><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+            <label class="form-field"><span>Location</span><select id="${prefix}Location"><option value="all">Home and gym</option><option value="home">Home</option><option value="gym">Gym</option></select></label>
+          </div>
+          <div class="equipment-filter">
+            <div class="equipment-options" id="${prefix}Equipment"></div>
+            <button type="button" class="btn-ghost btn-sm equipment-clear" id="${prefix}ClearEquipment">Clear equipment filters</button>
+          </div>
         </details>
         <p class="exercise-browser-status" id="${prefix}Status" role="status" aria-live="polite">Loading exercise filters…</p>
         <div class="library-results" id="${prefix}Results"></div>
@@ -1260,7 +1264,11 @@
 
   function safetyText(exercise) {
     const safety = exercise.safety || {};
-    if (!activeInjurySlugs().length) return 'No injury profile screening applied';
+    if (!activeInjurySlugs().length) {
+      if (injuryProfileAnswer === 'skipped') return 'Injury profile skipped; no conditions were screened.';
+      if (injuryProfileAnswer === 'conditions') return 'Limitations noted, but no database condition is active; screening is incomplete.';
+      return 'No injury profile screening applied';
+    }
     if (!safety.screened) return 'Screening unavailable for the active injury profile';
     if (safety.level === 'restricted') return 'Restricted by database screening rules';
     if (safety.level === 'caution') return 'Needs caution according to database screening rules';
@@ -1276,7 +1284,11 @@
 
   function safetyCoverageText(exercise) {
     const safety = exercise.safety || {};
-    if (!activeInjurySlugs().length) return '';
+    if (!activeInjurySlugs().length) {
+      if (injuryProfileAnswer === 'skipped') return 'No injury rules were applied. Add a profile in Injury Profile to screen against recorded conditions.';
+      if (injuryProfileAnswer === 'conditions') return 'The saved limitation notes are informational and are not interpreted by the screening rules.';
+      return '';
+    }
     if (!safety.screened) return 'The database did not confirm screening for this active profile.';
     const flagged = new Set((safety.flags || []).map((flag) => flag.condition));
     const unmatched = userInjuries.map((injury) => injuryConditions.find((condition) => Number(condition.id) === Number(injury.condition_id))?.name)
@@ -1907,4 +1919,9 @@
   }
   window.JustDoItAuth.whenReady(startPlannerForSignedInUser);
   window.addEventListener('justdoit-auth-changed', startPlannerForSignedInUser);
+  window.addEventListener('justdoit-onboarding-completed', () => {
+    loadInjuryProfile(true).then(() => {
+      if (plannerStarted) render();
+    }).catch((error) => console.warn('The saved onboarding profile could not be refreshed in the planner:', error));
+  });
 })();
