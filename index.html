@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JustDoIt — Gym Plan &amp; Weekly Timetable</title>
+  <meta name="description" content="A calm, minimal personal gym plan and weekly training timetable with dashboard analytics, workout logging, rest timer, and plan builder." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Left Sidebar Navigation (Estudio Vidal / Reference-inspired) -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <button type="button" class="brand-lockup" id="brandHomeBtn" aria-label="JustDoIt Dashboard">
+          <span class="brand-monogram" aria-hidden="true">J</span>
+          <span class="brand-meta">
+            <span class="brand-title">JustDoIt</span>
+            <span class="brand-badge" id="sidebarSplitBadge">PPL</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Overview</div>
+          <button type="button" class="nav-item active" data-view="dashboard" id="navDashboard">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="timetable" id="navTimetable">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Weekly Timetable</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Training</div>
+          <button type="button" class="nav-item" data-view="builder" id="navBuilder">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Plan Builder</span>
+          </button>
+          <button type="button" class="nav-item" id="navTodayQuick">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15 15"/>
+            </svg>
+            <span>Today's Session</span>
+          </button>
+          <button type="button" class="nav-item" id="navInjuryProfile">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3v3M16 3v3M5 8h14"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M12 11v6M9 14h6"/>
+            </svg>
+            <span>Injury Profile</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Utilities</div>
+          <button type="button" class="nav-item" id="sideExportJson">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Export JSON</span>
+          </button>
+          <button type="button" class="nav-item" id="sideImportJson">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Import JSON</span>
+          </button>
+          <button type="button" class="nav-item" id="sidePrint">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            <span>Print Timetable</span>
+          </button>
+          <button type="button" class="nav-item" id="sideResetChecks">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset Week</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-reset-split" id="sideResetSplit" title="Restore active split to defaults">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <span>Restore default split</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace">
+      <!-- Slim Top Header -->
+      <header class="top-header" role="banner">
+        <div class="top-header-left">
+          <button type="button" class="mobile-menu-btn" id="sidebarToggleBtn" aria-label="Toggle navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+          </button>
+          <div class="header-breadcrumb">
+            <span class="crumb-muted">Training</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current" id="headerBreadcrumb">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="top-header-right">
+          <div class="account-controls" id="accountControls" hidden>
+            <span class="account-email" id="accountEmail"></span>
+            <button type="button" class="btn-ghost btn-sm" id="signOutBtn">Sign out</button>
+          </div>
+          <div class="split-selector-wrap">
+            <label for="splitSelector" class="sr-only">Active Training Split</label>
+            <select id="splitSelector" class="split-select" aria-label="Active training split">
+              <option value="ppl">Push / Pull / Legs</option>
+              <option value="upperLower">Upper / Lower</option>
+              <option value="fourDay">4-Day Split</option>
+              <option value="custom">Custom Split</option>
+            </select>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </div>
+
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle Light/Dark theme">
+            <span class="theme-icon sun-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </span>
+            <span class="theme-icon moon-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            </span>
+            <span class="hide-sm" id="themeLabel">Light</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Print-only header -->
+      <div class="print-header" aria-hidden="true">
+        <div>
+          <h1>JustDoIt — Weekly Training Timetable</h1>
+          <p id="printSubtitle">Push / Pull / Legs</p>
+        </div>
+        <p id="printDate" class="mono"></p>
+      </div>
+
+      <main class="main-content">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="dashboardView" class="view-section active" aria-labelledby="navDashboard">
+          <!-- Editorial Hero Heading -->
+          <div class="hero-row">
+            <div>
+              <h1 class="hero-title" id="heroDateTitle">Your week, <em>at a glance.</em></h1>
+              <p class="hero-subtitle" id="heroSubtitle">Track sessions, volume, and recovery from one calm view.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn-outline" id="dashOpenTimetableBtn">View Timetable</button>
+              <button type="button" class="btn-primary" id="dashAddSessionBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Session
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Row with Mini Sparkbars (Reference-inspired) -->
+          <div class="kpi-grid" id="summaryStrip" aria-label="Weekly summary metrics">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Main Bento: Dot-Matrix Weekly Volume Chart + Today's Focus Card -->
+          <div class="bento-grid">
+            <article class="panel-card chart-panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-kicker">Weekly Volume &amp; Sets</div>
+                  <div class="panel-big-stat">
+                    <span id="chartTotalValue" class="mono">0 kg</span>
+                    <span class="chart-legend-note" id="chartLegendNote">Estimated total lifted across 7 days</span>
+                  </div>
+                </div>
+                <div class="segmented-mini" role="group" aria-label="Chart metric">
+                  <button type="button" class="seg-btn active" data-chart-mode="volume">Volume</button>
+                  <button type="button" class="seg-btn" data-chart-mode="sets">Sets</button>
+                </div>
+              </div>
+              <div class="dot-chart" id="dotMatrixChart" role="img" aria-label="Weekly volume dot-matrix bar chart">
+                <!-- Rendered by JS -->
+              </div>
+            </article>
+
+            <article class="panel-card today-panel" id="todayCard">
+              <!-- Rendered by JS -->
+            </article>
+          </div>
+
+          <!-- Upcoming / Recent Sessions List (Estudio Vidal list-card style) -->
+          <article class="panel-card sessions-list-panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Scheduled Sessions</h2>
+                <p class="panel-desc">Click any row to log exercises, swap movements, or start a rest timer.</p>
+              </div>
+              <button type="button" class="btn-ghost btn-sm" id="dashViewAllLink">Open full week →</button>
+            </div>
+            <div class="session-rows" id="dashboardSessionRows">
+              <!-- Rendered by JS -->
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: WEEKLY TIMETABLE -->
+        <section id="timetableView" class="view-section" aria-labelledby="navTimetable" hidden>
+          <div class="section-head-row">
+            <div>
+              <h1 class="hero-title">Weekly <em>Timetable</em></h1>
+              <p class="hero-subtitle">Structured Mon–Sun schedule with instant completion toggles and filters.</p>
+            </div>
+            <button type="button" class="btn-primary btn-sm" id="addSessionQuickBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Session
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Filter by session type">
+              <button type="button" class="pill active" data-type-filter="all">All</button>
+              <button type="button" class="pill" data-type-filter="Strength">Strength</button>
+              <button type="button" class="pill" data-type-filter="Conditioning">Conditioning</button>
+              <button type="button" class="pill" data-type-filter="Mobility">Mobility</button>
+              <button type="button" class="pill" data-type-filter="Rest">Rest</button>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="select-pill-wrap">
+                <label for="muscleFilter" class="sr-only">Filter by muscle group</label>
+                <select id="muscleFilter" class="select-pill" aria-label="Filter by muscle group">
+                  <option value="all">All muscles</option>
+                </select>
+                <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+
+              <div class="select-pill-wrap">
+                <label for="statusFilter" class="sr-only">Filter by completion status</label>
+                <select id="statusFilter" class="select-pill" aria-label="Filter by completion status">
+                  <option value="all">All statuses</option>
+                  <option value="completed">Completed</option>
+                  <option value="upcoming">Remaining</option>
+                </select>
+                <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Day Tabs -->
+          <div class="mobile-day-tabs" id="mobileDayTabs" role="tablist" aria-label="Select day"></div>
+
+          <!-- Desktop 7-Day Grid -->
+          <div class="timetable-grid" id="timetableGrid" role="region" aria-label="Weekly schedule Mon through Sun">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- VIEW 3: PLAN BUILDER -->
+        <section id="builderView" class="view-section" aria-labelledby="navBuilder" hidden>
+          <div class="section-head-row">
+            <div>
+              <h1 class="hero-title">Plan <em>Builder</em></h1>
+              <p class="hero-subtitle">Configure sessions, reorder or swap movements, tune target RPE, or duplicate days.</p>
+            </div>
+            <div class="builder-header-actions">
+              <button type="button" class="btn-outline" id="builderDuplicateDayBtn">Duplicate a Day</button>
+              <button type="button" class="btn-primary" id="builderAddSessionBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                New Session
+              </button>
+            </div>
+          </div>
+
+          <div class="builder-days" id="builderDays">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <main class="auth-screen" id="authScreen" hidden>
+    <section class="auth-card panel-card" aria-labelledby="authTitle">
+      <div class="panel-kicker">JUSTDOIT ACCOUNT</div>
+      <h1 class="hero-title" id="authTitle">Welcome <em>back.</em></h1>
+      <p class="hero-subtitle" id="authDescription">Sign in to continue to your training planner.</p>
+      <div class="auth-tabs" role="group" aria-label="Authentication mode">
+        <button type="button" class="pill active" id="authLoginTab">Sign in</button>
+        <button type="button" class="pill" id="authSignupTab">Create account</button>
+      </div>
+      <form id="authForm" class="auth-form">
+        <label class="form-field" for="authEmail">Email<input id="authEmail" name="email" type="email" autocomplete="email" required /></label>
+        <label class="form-field" for="authPassword">Password<input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" required /></label>
+        <label class="form-field" id="authNameField" for="authName" hidden>Name<input id="authName" name="name" type="text" autocomplete="name" maxlength="80" /></label>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn-primary auth-submit" id="authSubmit">Sign in</button>
+      </form>
+      <p class="auth-footnote">Use an account from your JustDOIT Supabase project.</p>
+    </section>
+  </main>
+
+  <!-- Session Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-eyebrow" id="drawerEyebrow">MONDAY · 06:30 AM</div>
+        <h2 class="drawer-title" id="drawerTitle">Push Day A</h2>
+      </div>
+      <button type="button" class="icon-close" id="drawerCloseBtn" aria-label="Close session details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-dialog" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit Session</h3>
+        <button type="button" class="icon-close" id="modalCloseBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating Rest Timer Widget -->
+  <div class="rest-timer" id="restTimer" role="region" aria-label="Rest timer" hidden>
+    <div class="rest-timer-progress">
+      <div class="rest-timer-bar" id="restTimerBar"></div>
+    </div>
+    <div class="rest-timer-content">
+      <div class="rest-timer-meta">
+        <span class="rest-timer-label">REST TIMER</span>
+        <span class="rest-timer-exercise" id="restTimerExercise">Bench Press</span>
+      </div>
+      <div class="rest-timer-display mono" id="restTimerDisplay">01:30</div>
+      <div class="rest-timer-controls">
+        <button type="button" class="timer-chip" id="timerSubBtn" title="Subtract 15 seconds">−15s</button>
+        <button type="button" class="timer-chip" id="timerAddBtn" title="Add 15 seconds">+15s</button>
+        <button type="button" class="timer-main-btn" id="timerToggleBtn">Pause</button>
+        <button type="button" class="timer-icon-btn" id="timerCloseBtn" aria-label="Close timer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

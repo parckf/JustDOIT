@@ -1,0 +1,75 @@
+JUSTDOIT GYM APPLICATION — PHASE REVIEW NOTES
+
+Scope
+This report summarizes the Phase 2 and Phase 3 reviews and corrections covered in this conversation. Phase 1 authentication was already reported as working and complete. Phase 4 has not started.
+
+PHASE 2 — EXERCISE LIBRARY INTEGRATION REVIEW
+
+What was reviewed
+- Exercise search and filtering requests to the authenticated Supabase REST/RPC API.
+- Muscle, equipment, difficulty, location and text filters.
+- Result totals, pagination, loading/error/empty states, and planner selection/swap behavior.
+- The SQL contract for search_exercises and how it matches the frontend request shape.
+
+Filtering and count mismatch investigation
+- Equipment filters send database equipment slugs, not IDs or display names.
+- The database treats available equipment as alternatives: an exercise can match any option in an alternative equipment group, while separate required groups must all be satisfied.
+- The RPC total is based on the filtered result set.
+- A prior filter handler passed the browser change event directly to runSearch(loadMore). Since the event object is truthy, the handler could append results from the previous filter state while replacing the count with the new filtered total. This explains the symptom of one exercise reported while two cards remained.
+- Filter changes now use the debounced search path, clear old results and pagination state, abort in-flight requests, and ignore stale responses.
+- Pagination rows are deduplicated by exercise ID, the offset advances by returned rows, and inconsistent totals are reported instead of displaying a misleading list.
+
+Review checks performed earlier
+- Dumbbells alone: 46 exercises; 46 cards.
+- Bench alone: 34 exercises; 34 cards.
+- Bench plus Dumbbells: 67 total. Loading more produced 67 unique cards.
+- Searching “row” with Bench plus Dumbbells: 3 found and 3 cards.
+- The reported count/card mismatch was not reproduced in the corrected live UI.
+- JavaScript syntax checks and git diff --check passed during review.
+
+PHASE 3 — INJURY PROFILES AND SCREENING
+
+Database contract reviewed
+- injury_conditions is the reference list; condition IDs are fetched from Supabase rather than hardcoded.
+- user_injuries stores one row per user and condition, including optional severity, personal notes and clinician restrictions.
+- The checked-in SQL scopes user injury rows to auth.uid() and profile rows to the authenticated user’s own ID.
+- search_exercises(p jsonb) returns safety.level, safety.screened and reason-bearing safety.flags.
+- exercise_safety(p_exercise_id bigint, p_cond_ids smallint[], p_blocked bigint[]) returns the deterministic screening result.
+- suggest_alternatives(p_exercise_id bigint, p jsonb, p_limit int) returns same-primary-muscle suggestions screened against the supplied/saved profile and excludes restricted candidates.
+
+Implementation reviewed
+- Added authenticated injury-condition/profile retrieval, injury add/remove, and saved training-experience handling through the existing REST API.
+- Searches request restricted results so those exercises can be clearly labeled and explained.
+- Caution and restricted flags display the database-provided condition, level and reason.
+- When an active condition has no matching restriction flag, the UI reports screening as incomplete rather than calling the exercise safe or approved.
+- Alternatives carry the same injury profile and experience level. Their own classification and reasons are shown, and the UI describes them as suggestions, not medical clearance.
+- Medical-advice disclaimers are present.
+- Existing planner localStorage data is not rewritten. Rows with saved severity, notes or clinician restrictions cannot be removed from the injury UI because the current schema has no separate inactive state; this guard avoids deleting attached clinician/user data.
+- No database schema changes or migrations were made.
+
+Training-level recommendation issue
+- The seed record classifies Weighted Pull-Ups as advanced; that classification was retained.
+- The backend search already supports an experience cap, but the frontend did not provide a way to save profiles.experience.
+- The generic starter templates in data.js included advanced exercises without using the backend experience filter. This bypass was the direct recommendation-quality issue.
+- Added a training-experience selector saved to the existing profiles.experience field. Normal searches and alternatives pass the saved level; with no saved level, Beginner is used as the conservative default.
+- Above-level exercises remain available through explicit difficulty browsing and are labeled as library browsing, not recommendations.
+- Generic starter templates now use catalog regressions in place of advanced movements (Band-Assisted Pull-Ups, Incline Push-Ups, Dumbbell Romanian Deadlift, Dead Bug and Goblet Squat). Existing saved planner entries are preserved and flagged rather than silently changed.
+- Catalog audit counted 137 exercises: 91 beginner, 37 intermediate and 9 advanced. The advanced tags looked consistent with their exercise descriptions. Dumbbell Romanian Deadlift and Jump Rope are borderline beginner tags, but were not changed without a firm taxonomy basis.
+- Injury classifications were not altered to solve a training-level issue.
+
+Final Phase 3 code review
+- Found and fixed a fail-open UI case: malformed profile/reference responses were previously converted to empty arrays, which could show “No injury profile screening applied.” The app now displays an error and stops the search if profile data is malformed or saved condition IDs cannot be matched.
+- Fixed alternative-load failures so the UI restores a Retry suggestions control.
+- Tightened wording to say a restriction flag was returned for each condition, without implying medical clearance.
+- RLS and request paths were checked against the checked-in SQL; exercise/profile calls use the authenticated bearer token.
+- No changes to authentication or exercise filter logic were needed in the final Phase 3 review.
+- JavaScript syntax checks and git diff --check passed.
+
+Verification limitations
+The Supabase tools available during development were connected to a different project from the project configured in the app, and the configured project was unavailable through those tools. Consequently, live database verification was not possible in those review sessions. The user later completed manual Phase 3 injury-system testing. No migrations or database writes were performed by the assistant in these reviews.
+
+PHASE STATUS
+- Phase 1 — Authentication: user reported working and complete.
+- Phase 2 — Exercise library integration: review complete; filtering/count issue fixed and reviewed.
+- Phase 3 — Injury profiles, screening and training-level recommendations: implemented and reviewed; user completed manual injury-system testing.
+- Phase 4 — Not started; awaiting user approval.
